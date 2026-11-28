@@ -139,7 +139,7 @@ export function reduce(state: GameState, action: GameAction): GameState {
       if (state.currentEvent === 'Demand boom') for (const id of Object.keys(VENTURES) as VentureId[]) {
         if (needMet(state, id, 'Marketing')) ventures[id] = { ...ventures[id], tech: ventures[id].tech + 2 };
       }
-      if (state.mode === 'Advanced' && state.advancedConfig?.modules.complementaryAssets && state.currentEvent === 'Design standard emerges') {
+      if (state.mode === 'Advanced' && state.currentEvent === 'Design standard emerges') {
         for (const id of Object.keys(VENTURES) as VentureId[]) {
           const allNeedsMet = VENTURES[id].needs.every(need => needMet(state, id, need));
           ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech + (allNeedsMet ? 2 : -1)) };
