@@ -6,7 +6,7 @@ Deliver a deterministic classroom simulation while preserving the original site 
 ## Current release
 - Live site: https://sampurnanandofficial1.github.io/cei-venture-wars/
 - Classic fallback: https://sampurnanandofficial1.github.io/cei-venture-wars/classic-v1/index.html
-- Latest deployed main SHA: 629a6a13927819b5d3b5cdb4dbd2a617df112798 (GitHub Pages run #46141680682 succeeded).
+- Latest deployed main SHA: f156799389a776129dc8868fa85bfbf1b0189c38 (GitHub Pages run #46141943165 succeeded).
 - Releases are considered live only after the GitHub Pages workflow succeeds. A green workflow is not represented as a manual browser smoke test.
 
 ## Phase status
@@ -29,7 +29,7 @@ A deployed React/Vite console, session setup, round/deal/SHARK/scoring/projector
 - Copy-threshold calculator, standalone deal preview, approved learning-claim summaries and claim index are present.
 
 ### Phase 4 — Advanced mode
-**Engine acceptance fixtures pass in CI:** A1–A3, B1–B2 and C1, module-isolation tests, persistence compatibility and token conservation. Independent A/B/C switches, Advanced events, projector need/trust labels and Advanced debrief fields are implemented. Current PR adds event-effect and supply-contract previews and a regression for relational-rent/event ordering. Do not mark this phase complete until that PR passes and deploys.
+**Implemented and deployed:** A1–A3, B1–B2 and C1 fixtures; module-isolation tests; persistence compatibility; token conservation; independent A/B/C switches; Advanced events; projector need/trust labels; Advanced debrief fields; event-effect and supply-contract previews; and relational-rent-before-event ordering. PR #18 passed CI and deployed successfully.
 
 ### Phase 5 — print, offline, accessibility, performance and documentation
 **Foundation only:**

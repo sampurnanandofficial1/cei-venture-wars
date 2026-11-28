@@ -16,3 +16,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .print-pack{display:block!important}
   .print-pack h2,.print-pack h3{break-after:avoid}
 }
+
+.print-card{break-inside:avoid;min-height:145px;border-radius:3px}
+@media print{.print-pack h3{margin-top:18px;padding-bottom:4px;border-bottom:1px solid #c9d5c3}.print-card{break-inside:avoid;page-break-inside:avoid}.print-pack .cards{gap:8px}.print-pack .card{padding:10px}.print-pack .card h2{font-size:17px}.print-pack .card p{font-size:10px;line-height:1.35}}
