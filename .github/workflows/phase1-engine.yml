@@ -24,6 +24,8 @@ jobs:
         run: npm run typecheck
       - name: Classic engine fixtures and invariants
         run: npm test
+      - name: Engine coverage gate
+        run: npm run test:coverage
       - name: Lint
         run: npm run lint
       - name: Production build
