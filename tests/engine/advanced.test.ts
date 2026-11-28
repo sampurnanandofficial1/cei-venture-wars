@@ -47,10 +47,14 @@ describe('Advanced mode rule primitives', () => {
       { type: 'NEXT_ROUND' },
       { type: 'SET_EVENT', event: 'Hot market' },
       { type: 'OPEN_SHARK_PHASE' },
+      { type: 'RESOLVE_BURN' },
+      { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Demand boom' },
+      { type: 'OPEN_SHARK_PHASE' },
       { type: 'RECORD_COPY_SLIP', corporate: 'Aryavarta', venture: 'PulseNode' },
       { type: 'RESOLVE_COPY', attemptIndex: 0, roll: 6 },
     ]);
-    expect(relationalRentForTie(beforeCopy, 'PulseNode', 'Aryavarta', 2)).toEqual({
+    expect(relationalRentForTie(beforeCopy, 'PulseNode', 'Aryavarta', 3)).toEqual({
       ventureTechByTie: 1, corporatePointsByTie: 0, forfeited: true,
     });
     expect(isTrustedTieInRound(beforeCopy, 'PulseNode', 'Aryavarta', 2)).toBe(true);
