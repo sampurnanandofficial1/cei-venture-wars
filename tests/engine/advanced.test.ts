@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
   isTrustedTieInRound, needSpecificity, needMet, multiplier, relationalRentForTie, specializedNeedOwner, DEFAULT_ADVANCED_CONFIG,
-  type GameAction, type GameState, createGame, reduce, score, copyThreshold, VENTURES,
+  type GameAction, type GameState, createGame, reduce, score, copyThreshold, VENTURES, undo,
 } from '../../src/engine';
 
 function play(actions: GameAction[]): GameState {
