@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
-  isTrustedTieInRound, needSpecificity, relationalRentForTie, specializedNeedOwner,
-  type GameAction, type GameState, createGame, reduce,
+  isTrustedTieInRound, needSpecificity, needMet, multiplier, relationalRentForTie, specializedNeedOwner, DEFAULT_ADVANCED_CONFIG,
+  type GameAction, type GameState, createGame, reduce, score,
 } from '../../src/engine';
 
 function play(actions: GameAction[]): GameState {
@@ -75,5 +75,66 @@ describe('Advanced mode rule primitives', () => {
       { venture: 'LeafPak', need: 'Manufacturing', tokensPaid: 2, signedRound: 1 },
       { venture: 'FasalEye', need: 'Marketing', tokensPaid: 2, signedRound: 2 },
     ])).toBe(4);
+  });
+});
+
+
+describe('Advanced Open Market integration', () => {
+  it('charges two venture tokens and permanently fulfils one generic need', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules } };
+    const initial = createGame(91, 'Contract test', 'contract-test', config);
+    const negotiating = reduce(initial, { type: 'SET_EVENT', event: 'Funding winter' });
+    const funded = reduce(negotiating, { type: 'SIGN_VC', venture: 'LeafPak' });
+    const contracted = reduce(funded, { type: 'BUY_SUPPLY_CONTRACT', venture: 'LeafPak', need: 'Manufacturing' });
+    expect(contracted.ventures.LeafPak.tokens).toBe(funded.ventures.LeafPak.tokens - 2);
+    expect(needMet(contracted, 'LeafPak', 'Manufacturing')).toBe(true);
+    expect(multiplier(contracted, 'LeafPak')).toBe(2);
+    expect(contracted.supplyContracts).toHaveLength(1);
+    expect(() => reduce(contracted, { type: 'BUY_SUPPLY_CONTRACT', venture: 'LeafPak', need: 'Manufacturing' })).toThrow(/already has/i);
+  });
+
+  it('refuses an Open Market contract for a specialized manufacturing need', () => {
+    const initial = createGame(92, 'Specialized test', 'specialized-test', DEFAULT_ADVANCED_CONFIG);
+    const negotiating = reduce(initial, { type: 'SET_EVENT', event: 'Funding winter' });
+    expect(() => reduce(negotiating, { type: 'BUY_SUPPLY_CONTRACT', venture: 'VoltMind', need: 'Manufacturing' }))
+      .toThrow(/specialized need/i);
+  });
+});
+
+
+describe('Advanced relational-rent reducer integration', () => {
+  it('adds Tech and relational points after consecutive Full rounds', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules } };
+    let state = createGame(101, 'Trust test', 'trust-test', config);
+    const actions: GameAction[] = [
+      { type: 'SET_EVENT', event: 'Funding winter' },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 3, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Hot market' }, { type: 'SIGN_VC', venture: 'PulseNode' },
+      { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' },
+    ];
+    state = actions.reduce(reduce, state);
+    expect(state.ventures.PulseNode.tech).toBe(11);
+    expect(state.corporates.Aryavarta.relationalPoints).toBe(1);
+    expect((score(state)).corporates.Aryavarta.relational).toBe(1);
+  });
+
+  it('forfeits accumulated relational points on a later copy attempt without reversing Tech', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules } };
+    let state = createGame(102, 'Betrayal test', 'betrayal-test', config);
+    const actions: GameAction[] = [
+      { type: 'SET_EVENT', event: 'Funding winter' },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 3, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Hot market' }, { type: 'SIGN_VC', venture: 'PulseNode' },
+      { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Demand boom' },
+      { type: 'OPEN_SHARK_PHASE' },
+      { type: 'RECORD_COPY_SLIP', corporate: 'Aryavarta', venture: 'PulseNode' },
+      { type: 'RESOLVE_COPY', attemptIndex: 0, roll: 6 },
+    ];
+    state = actions.reduce(reduce, state);
+    expect(state.ventures.PulseNode.tech).toBe(11);
+    expect(state.corporates.Aryavarta.relationalPoints).toBe(0);
   });
 });

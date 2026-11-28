@@ -1,4 +1,5 @@
 import type { CorporateId, EventId, VentureId } from './constants';
+import type { AdvancedConfig, SupplyContract } from './advanced';
 
 export type Disclosure = 'Selective' | 'Full';
 export type Objective = 'Strategic' | 'Financial';
@@ -14,6 +15,7 @@ export interface EquityTie {
   disclosureLocked: boolean;
   exclusivity: boolean;
   attempted: boolean;
+  relationalPointsEarned?: number;
   copyRound?: 1 | 2 | 3;
 }
 export interface VentureState {
@@ -34,6 +36,7 @@ export interface CorporateState {
   sharkBadges: number;
   copyPoints: number;
   learningPoints: number;
+  relationalPoints: number;
   revenueSharePoints: number;
 }
 export interface CopyAttempt {
@@ -64,7 +67,9 @@ export interface GameState {
   tableName: string;
   seed: number;
   rngState: number;
-  mode: 'Classic';
+  mode: 'Classic' | 'Advanced';
+  advancedConfig?: AdvancedConfig;
+  supplyContracts?: SupplyContract[];
   round: 1 | 2 | 3;
   phase: Phase;
   eventDeck: EventId[];
@@ -85,6 +90,7 @@ export type GameAction =
   | { type: 'SIGN_EQUITY'; venture: VentureId; corporate: CorporateId; tokens: number; stake: number; disclosure: Disclosure; boardSeat: boolean; exclusivity: boolean; allowBoardBlock?: boolean }
   | { type: 'SIGN_VC'; venture: VentureId }
   | { type: 'SIGN_DISTRIBUTION'; venture: VentureId }
+  | { type: 'BUY_SUPPLY_CONTRACT'; venture: VentureId; need: 'Manufacturing' | 'Marketing' }
   | { type: 'REVEAL_OBJECTIVE'; corporate: CorporateId }
   | { type: 'OPEN_SHARK_PHASE' }
   | { type: 'RECORD_COPY_SLIP'; corporate: CorporateId; venture: VentureId }
