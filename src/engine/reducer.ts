@@ -132,7 +132,8 @@ export function reduce(state: GameState, action: GameAction): GameState {
     }
     case 'RESOLVE_BURN': {
       const ventures = { ...state.ventures };
-      // C7: resolve the event's end-of-round Tech effect before token burn and any burn shortfall.
+      if (state.mode === 'Advanced' && state.advancedConfig?.modules.relationalRents) {
+        // C7: resolve the event's end-of-round Tech effect before token burn and any burn shortfall.
       if (state.currentEvent === 'Supply-chain shock') for (const id of Object.keys(VENTURES) as VentureId[]) {
         if (VENTURES[id].needs.some((need) => need === 'Manufacturing') && !needMet(state, id, 'Manufacturing')) ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech - 1) };
       }
@@ -145,8 +146,7 @@ export function reduce(state: GameState, action: GameAction): GameState {
           ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech + (allNeedsMet ? 2 : -1)) };
         }
       }
-      if (state.mode === 'Advanced' && state.advancedConfig?.modules.relationalRents) {
-        for (const id of Object.keys(VENTURES) as VentureId[]) {
+      for (const id of Object.keys(VENTURES) as VentureId[]) {
           const v = ventures[id]; const ties = { ...v.equityTies }; let rent = 0;
           for (const cid of Object.keys(CORPORATES) as CorporateId[]) {
             const tie = ties[cid];
