@@ -76,7 +76,7 @@ export function reduce(state: GameState, action: GameAction): GameState {
       return addLog(next, action, `Round ${state.round}: ${action.corporate} signs ${action.venture} equity — ${action.tokens} tokens, ${action.stake}%, ${action.disclosure}`);
     }
     case 'SIGN_VC': {
-      const tokens = state.currentEvent === 'Funding winter' ? 1 : state.currentEvent === 'Hot market' ? 3 : 2;
+      const tokens = action.tokensOverride ?? (state.currentEvent === 'Funding winter' ? 1 : state.currentEvent === 'Hot market' ? 3 : 2);
       const v = state.ventures[action.venture];
       next = { ...state, vcTokens: state.vcTokens - tokens, vcDealsByRound: { ...state.vcDealsByRound, [state.round]: [...state.vcDealsByRound[state.round], action.venture] },
         ventures: { ...state.ventures, [action.venture]: { ...v, tokens: v.tokens + tokens, founderOwnership: v.founderOwnership - 10, vcStake: v.vcStake + 10 } },
