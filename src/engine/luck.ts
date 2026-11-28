@@ -68,7 +68,6 @@ function expectedFromActions(seed: number, tableName: string, actions: readonly 
 }
 
 function neutralize(actions: readonly GameAction[], state: GameState): GameAction[] {
-  let round: 1 | 2 | 3 = 1;
   let vcIndex = 0;
   const vcDeals = state.deals.filter(deal => deal.kind === 'vc');
   return actions.map(action => {
@@ -76,11 +75,6 @@ function neutralize(actions: readonly GameAction[], state: GameState): GameActio
     if (action.type === 'SIGN_VC') {
       const deal = vcDeals[vcIndex++];
       return { ...action, ...(deal ? { tokensOverride: deal.tokens } : {}) };
-    }
-    if (action.type === 'NEXT_ROUND') {
-      const result = action;
-      round = Math.min(3, round + 1) as 1 | 2 | 3;
-      return result;
     }
     return action;
   });
