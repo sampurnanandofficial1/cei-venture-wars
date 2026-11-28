@@ -6,3 +6,4 @@ export * from './validate';
 export * from './reducer';
 export * from './score';
 export * from './replay';
+export * from './analysis';
