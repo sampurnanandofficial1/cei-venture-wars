@@ -6,7 +6,7 @@ Deliver a deterministic classroom simulation while preserving the original site 
 ## Current release
 - Live site: https://sampurnanandofficial1.github.io/cei-venture-wars/
 - Classic fallback: https://sampurnanandofficial1.github.io/cei-venture-wars/classic-v1/index.html
-- Latest deployed main SHA before the current PR: e88bbbae1f471b98f527eedca00205d50800d830 plus the D1/D2 debrief UI release is being deployed separately.
+- Latest deployed main SHA: 629a6a13927819b5d3b5cdb4dbd2a617df112798 (GitHub Pages run #46141680682 succeeded).
 - Releases are considered live only after the GitHub Pages workflow succeeds. A green workflow is not represented as a manual browser smoke test.
 
 ## Phase status
