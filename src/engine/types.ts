@@ -1,5 +1,5 @@
 import type { CorporateId, EventId, VentureId } from './constants';
-import type { AdvancedConfig, SupplyContract } from './advanced';
+import type { AdvancedConfig, GovernanceSeat, SupplyContract } from './advanced';
 
 export type Disclosure = 'Selective' | 'Full';
 export type Objective = 'Strategic' | 'Financial';
@@ -10,6 +10,8 @@ export interface EquityTie {
   tokensInvested: number;
   stake: number;
   boardSeat: boolean;
+  governanceSeat?: GovernanceSeat;
+  liaison?: boolean;
   disclosure: Disclosure;
   disclosureByRound: Partial<Record<1 | 2 | 3, Disclosure>>;
   disclosureLocked: boolean;
@@ -87,7 +89,7 @@ export interface GameState {
 }
 export type GameAction =
   | { type: 'SET_EVENT'; event?: EventId }
-  | { type: 'SIGN_EQUITY'; venture: VentureId; corporate: CorporateId; tokens: number; stake: number; disclosure: Disclosure; boardSeat: boolean; exclusivity: boolean; allowBoardBlock?: boolean }
+  | { type: 'SIGN_EQUITY'; venture: VentureId; corporate: CorporateId; tokens: number; stake: number; disclosure: Disclosure; boardSeat: boolean; exclusivity: boolean; allowBoardBlock?: boolean; governanceSeat?: GovernanceSeat; liaison?: boolean }
   | { type: 'SIGN_VC'; venture: VentureId }
   | { type: 'SIGN_DISTRIBUTION'; venture: VentureId }
   | { type: 'BUY_SUPPLY_CONTRACT'; venture: VentureId; need: 'Manufacturing' | 'Marketing' }
