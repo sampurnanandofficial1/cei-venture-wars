@@ -38,7 +38,8 @@ export function validate(state: GameState, action: GameAction): ValidationResult
       if (state.vcDealsByRound[round].includes(action.venture)) return no(`${action.venture} has already taken a VC deal this round.`, 'The VC desk funds each venture at most once per round.');
       const cap = state.currentEvent === 'Hot market' ? HOT_MARKET_VC_MAX_VENTURES : VC_MAX_VENTURES_PER_ROUND;
       if (state.vcDealsByRound[round].length >= cap) return no(`The VC desk has reached its ${cap}-venture limit this round.`, 'Try again in a later round.');
-      const tokens = state.currentEvent === 'Funding winter' ? 1 : state.currentEvent === 'Hot market' ? 3 : 2;
+      const tokens = action.tokensOverride ?? (state.currentEvent === 'Funding winter' ? 1 : state.currentEvent === 'Hot market' ? 3 : 2);
+      if (action.tokensOverride !== undefined && (!Number.isInteger(action.tokensOverride) || action.tokensOverride < 1 || action.tokensOverride > 3)) return no('Recorded VC terms must be between 1 and 3 tokens.', 'Use the signed VC token amount.');
       if (state.vcTokens < tokens) return no(`The VC desk has fewer than ${tokens} tokens available.`, 'The VC desk cannot borrow tokens.');
       if (foundersAfter(state, action.venture, 10) < MIN_FOUNDER_OWNERSHIP) return no('Founders would fall below 20%.', 'The VC desk deal requires 10% equity; check existing ownership.');
       return ok;

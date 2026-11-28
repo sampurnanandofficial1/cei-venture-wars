@@ -90,7 +90,7 @@ export interface GameState {
 export type GameAction =
   | { type: 'SET_EVENT'; event?: EventId }
   | { type: 'SIGN_EQUITY'; venture: VentureId; corporate: CorporateId; tokens: number; stake: number; disclosure: Disclosure; boardSeat: boolean; exclusivity: boolean; allowBoardBlock?: boolean; governanceSeat?: GovernanceSeat; liaison?: boolean }
-  | { type: 'SIGN_VC'; venture: VentureId }
+  | { type: 'SIGN_VC'; venture: VentureId; tokensOverride?: number }
   | { type: 'SIGN_DISTRIBUTION'; venture: VentureId }
   | { type: 'BUY_SUPPLY_CONTRACT'; venture: VentureId; need: 'Manufacturing' | 'Marketing' }
   | { type: 'REVEAL_OBJECTIVE'; corporate: CorporateId }
