@@ -19,7 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Expand Phase 1 source bundle
         run: |
           if [ -f .phase1/partaa ] && [ -f .phase1/partab ]; then
