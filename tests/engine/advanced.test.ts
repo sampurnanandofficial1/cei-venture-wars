@@ -108,9 +108,9 @@ describe('Advanced relational-rent reducer integration', () => {
     let state = createGame(101, 'Trust test', 'trust-test', config);
     const actions: GameAction[] = [
       { type: 'SET_EVENT', event: 'Funding winter' },
-      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 3, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
       { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
-      { type: 'SET_EVENT', event: 'Hot market' },
+      { type: 'SET_EVENT', event: 'Hot market' }, { type: 'SIGN_VC', venture: 'PulseNode' },
       { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' },
     ];
     state = actions.reduce(reduce, state);
@@ -124,9 +124,9 @@ describe('Advanced relational-rent reducer integration', () => {
     let state = createGame(102, 'Betrayal test', 'betrayal-test', config);
     const actions: GameAction[] = [
       { type: 'SET_EVENT', event: 'Funding winter' },
-      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 3, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
       { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
-      { type: 'SET_EVENT', event: 'Hot market' },
+      { type: 'SET_EVENT', event: 'Hot market' }, { type: 'SIGN_VC', venture: 'PulseNode' },
       { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
       { type: 'SET_EVENT', event: 'Demand boom' },
       { type: 'OPEN_SHARK_PHASE' },
