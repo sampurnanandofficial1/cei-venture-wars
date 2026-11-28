@@ -17,6 +17,9 @@ export function validate(state: GameState, action: GameAction): ValidationResult
       const v = state.ventures[action.venture]; const c = state.corporates[action.corporate];
       if (!v || !c) return no('Unknown venture or corporate.', 'Choose a listed game team.');
       const prior = v.equityTies[action.corporate];
+      if (state.mode === 'Advanced' && state.currentEvent === 'Internal politics at HQ'
+        && state.deals.some(deal => deal.round === round && deal.kind === 'equity' && deal.investor === action.corporate && !deal.blocked))
+        return no('Internal politics limits this corporate to one equity term sheet this round.', 'Wait until the next round; Distribution Agreements remain unaffected.');
       const liaisonCost = action.liaison && !prior?.liaison ? 1 : 0;
       if (!Number.isInteger(action.tokens) || action.tokens < 0 || action.tokens + liaisonCost > c.tokens) return no(`${c.id} does not have ${action.tokens} tokens.`, 'Reduce the token amount to the available balance.');
       if (!Number.isInteger(action.stake) || action.stake < 5 || action.stake > 40 || action.stake % 5 !== 0) return no('Stake must be 5–40% in 5% steps per sheet.', 'Choose 5%, 10%, 15%, 20%, 25%, 30%, 35% or 40%.');
