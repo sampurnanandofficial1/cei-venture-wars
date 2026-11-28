@@ -25,7 +25,8 @@ export const CORPORATES = {
   Nexus: { name: 'Nexus Consumer Group', asset: 'Marketing' },
 } as const;
 export type CorporateId = keyof typeof CORPORATES;
-export type EventId = 'Funding winter' | 'Hot market' | 'Court backs patent holders' | 'Supply-chain shock' | 'Demand boom' | 'Board shake-up';
+export type EventId = 'Funding winter' | 'Hot market' | 'Court backs patent holders' | 'Supply-chain shock' | 'Demand boom' | 'Board shake-up' | 'Patent office backlog' | 'Internal politics at HQ' | 'Design standard emerges';
+export const ADVANCED_EVENT_DECK: readonly EventId[] = ['Patent office backlog', 'Internal politics at HQ', 'Design standard emerges'];
 export const EVENT_DECK: readonly EventId[] = [
   'Funding winter', 'Hot market', 'Court backs patent holders', 'Supply-chain shock', 'Demand boom', 'Board shake-up',
 ];
