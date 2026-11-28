@@ -7,3 +7,4 @@ export * from './reducer';
 export * from './score';
 export * from './replay';
 export * from './analysis';
+export * from './advanced';
