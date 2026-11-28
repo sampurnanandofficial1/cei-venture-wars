@@ -4,6 +4,7 @@ import { copyThreshold, needMet } from './rules';
 import { validate } from './validate';
 import type { CorporateState, GameAction, GameState, VentureState } from './types';
 import type { AdvancedConfig } from './advanced';
+import { isTrustedTieInRound } from './advanced';
 
 export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`, advancedConfig?: AdvancedConfig): GameState {
   const shuffled = shuffle(EVENT_DECK, seed >>> 0);
