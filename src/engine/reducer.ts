@@ -4,7 +4,7 @@ import { copyThreshold, needMet } from './rules';
 import { validate } from './validate';
 import type { CorporateState, GameAction, GameState, VentureState } from './types';
 import type { AdvancedConfig } from './advanced';
-import { isTrustedTieInRound } from './advanced';
+import { isTrustedTieInRound, governanceLearningPerRound, canUpgradeSeat, liaisonSigningTransfer } from './advanced';
 
 export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`, advancedConfig?: AdvancedConfig): GameState {
   const shuffled = shuffle(EVENT_DECK, seed >>> 0);
@@ -48,24 +48,29 @@ export function reduce(state: GameState, action: GameAction): GameState {
     }
     case 'SIGN_EQUITY': {
       const holder = action.corporate === 'Aryavarta' ? 'Nexus' : 'Aryavarta';
-      const hasBoardHolder = Boolean(state.ventures[action.venture].equityTies[holder]?.boardSeat);
+      const holderTie = state.ventures[action.venture].equityTies[holder];
+      const hasBoardHolder = Boolean(holderTie?.governanceSeat === 'board' || holderTie?.boardSeat);
       if (hasBoardHolder && action.allowBoardBlock === false) {
-        const blocked = { kind: 'equity' as const, round: state.round, venture: action.venture, investor: action.corporate, tokens: action.tokens, stake: action.stake, disclosure: action.disclosure, boardSeat: action.boardSeat, exclusivity: action.exclusivity, blocked: true };
+        const blocked = { kind: 'equity' as const, round: state.round, venture: action.venture, investor: action.corporate, tokens: action.tokens + liaisonTransfer, stake: action.stake, disclosure: action.disclosure, boardSeat: action.boardSeat, exclusivity: action.exclusivity, blocked: true };
         return addLog({ ...state, deals: [...state.deals, blocked] }, action, `${holder} blocks ${action.corporate}’s proposed deal with ${action.venture}`);
       }
       const v = state.ventures[action.venture]; const c = state.corporates[action.corporate];
       const old = v.equityTies[action.corporate];
+      const proposedSeat = action.governanceSeat ?? (action.boardSeat ? 'board' : 'none');
+      const seat = old && !canUpgradeSeat(old.governanceSeat ?? (old.boardSeat ? 'board' : 'none'), proposedSeat) ? (old.governanceSeat ?? (old.boardSeat ? 'board' : 'none')) : proposedSeat;
+      const liaison = Boolean(old?.liaison || action.liaison);
+      const liaisonTransfer = action.liaison && !old?.liaison ? liaisonSigningTransfer() : 0;
       const tie = old ? { ...old, tokensInvested: old.tokensInvested + action.tokens, stake: old.stake + action.stake,
-        boardSeat: old.boardSeat || action.boardSeat, disclosure: old.disclosureLocked ? 'Selective' as const : action.disclosure,
+        governanceSeat: seat, liaison, boardSeat: seat === 'board' || old.boardSeat, disclosure: old.disclosureLocked ? 'Selective' as const : action.disclosure,
         disclosureByRound: { ...old.disclosureByRound, [state.round]: old.disclosureLocked ? 'Selective' as const : action.disclosure },
         exclusivity: old.exclusivity || action.exclusivity }
         : { corporate: action.corporate, venture: action.venture, tokensInvested: action.tokens, stake: action.stake,
-          boardSeat: action.boardSeat, disclosure: action.disclosure, disclosureByRound: { [state.round]: action.disclosure },
+          boardSeat: seat === 'board', governanceSeat: seat, liaison, disclosure: action.disclosure, disclosureByRound: { [state.round]: action.disclosure },
           disclosureLocked: false, exclusivity: action.exclusivity, attempted: false };
       next = { ...state, ventures: { ...state.ventures, [action.venture]: { ...v,
-        tokens: v.tokens + action.tokens, founderOwnership: v.founderOwnership - action.stake,
+        tokens: v.tokens + action.tokens + liaisonTransfer, founderOwnership: v.founderOwnership - action.stake,
         equityTies: { ...v.equityTies, [action.corporate]: tie } } },
-        corporates: { ...state.corporates, [action.corporate]: { ...c, tokens: c.tokens - action.tokens } },
+        corporates: { ...state.corporates, [action.corporate]: { ...c, tokens: c.tokens - action.tokens - liaisonTransfer } },
         deals: [...state.deals, { kind: 'equity', round: state.round, venture: action.venture, investor: action.corporate, tokens: action.tokens, stake: action.stake, disclosure: action.disclosure, boardSeat: action.boardSeat, exclusivity: action.exclusivity }] };
       return addLog(next, action, `Round ${state.round}: ${action.corporate} signs ${action.venture} equity — ${action.tokens} tokens, ${action.stake}%, ${action.disclosure}`);
     }
@@ -159,7 +164,9 @@ export function reduce(state: GameState, action: GameAction): GameState {
         const learning = c.objective === 'Strategic' ? (Object.values(ventures).reduce((sum, v) => {
           const tie = v.equityTies[cid]; if (!tie) return sum;
           const disclosure = tie.disclosureByRound[state.round] ?? tie.disclosure;
-          return sum + (disclosure === 'Full' ? 2 : 1) + (tie.boardSeat ? 1 : 0);
+          return sum + (state.mode === 'Advanced' && state.advancedConfig?.modules.governanceRights
+            ? governanceLearningPerRound(c.objective, disclosure, { seat: tie.governanceSeat ?? (tie.boardSeat ? 'board' : 'none'), liaison: Boolean(tie.liaison) })
+            : (disclosure === 'Full' ? 2 : 1) + (tie.boardSeat ? 1 : 0));
         }, 0)) : 0;
         corporates[cid] = { ...c, learningPoints: c.learningPoints + learning };
       }
