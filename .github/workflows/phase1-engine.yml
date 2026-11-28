@@ -1,6 +1,8 @@
 name: Phase 1 engine verification
 
 on:
+  push:
+    branches: [v2]
   workflow_dispatch:
 
 permissions:
@@ -20,8 +22,8 @@ jobs:
           cache: npm
       - name: Expand Phase 1 source bundle
         run: |
-          if [ -f .phase1/partaa ] && [ -f .phase1/partab ] && [ -f .phase1/partac ] && [ -f .phase1/partad ]; then
-            cat .phase1/partaa .phase1/partab .phase1/partac .phase1/partad | base64 --decode | tar -xz -C .
+          if [ -f .phase1/partaa ] && [ -f .phase1/partab ]; then
+            cat .phase1/partaa .phase1/partab | base64 --decode | tar -xz -C .
             rm -rf .phase1
           fi
           printf '\nnode_modules/\ndist/\ncoverage/\n.tmpbuild/\n' >> .gitignore
