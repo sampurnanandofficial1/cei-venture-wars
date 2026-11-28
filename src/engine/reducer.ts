@@ -15,7 +15,7 @@ export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `
   const corporates = {} as Record<CorporateId, CorporateState>;
   for (const id of Object.keys(CORPORATES) as CorporateId[]) corporates[id] = {
     id, tokens: STARTING_CORPORATE_TOKENS, objective: id === 'Aryavarta' ? 'Strategic' : 'Financial',
-    revealed: false, sharkBadges: 0, copyPoints: 0, learningPoints: 0, revenueSharePoints: 0,
+    revealed: false, sharkBadges: 0, copyPoints: 0, learningPoints: 0, relationalPoints: 0, revenueSharePoints: 0,
   };
   return {
     schemaVersion: 1, sessionId, tableName, seed: seed >>> 0, rngState: shuffled.state, mode: advancedConfig ? 'Advanced' : 'Classic',
@@ -114,12 +114,12 @@ export function reduce(state: GameState, action: GameAction): GameState {
       const success = rolled.value <= attempt.threshold;
       const c = state.corporates[attempt.corporate]; const v = state.ventures[attempt.venture];
       const tie = v.equityTies[attempt.corporate]!;
-      const updatedTie = { ...tie, attempted: true, copyRound: state.round, disclosureLocked: true, disclosure: 'Selective' as const };
+      const updatedTie = { ...tie, attempted: true, copyRound: state.round, disclosureLocked: true, disclosure: 'Selective' as const, relationalPointsEarned: 0 };
       const attempts = state.copyAttempts.map((a, i) => i === action.attemptIndex ? { ...a, roll: rolled.value, success, resolved: true } : a);
       next = { ...state, rngState: rolled.state, copyAttempts: attempts,
         ventures: { ...state.ventures, [attempt.venture]: { ...v, tech: success ? Math.max(0, v.tech - COPY_TECH_DAMAGE) : v.tech,
           equityTies: { ...v.equityTies, [attempt.corporate]: updatedTie } } },
-        corporates: { ...state.corporates, [attempt.corporate]: { ...c, sharkBadges: c.sharkBadges + 1,
+        corporates: { ...state.corporates, [attempt.corporate]: { ...c, relationalPoints: Math.max(0, c.relationalPoints - (tie.relationalPointsEarned ?? 0)), sharkBadges: c.sharkBadges + 1,
           copyPoints: c.copyPoints + (success ? (c.objective === 'Strategic' ? STRATEGIC_COPY_GAIN : 0) : -FAILED_COPY_PENALTY) } } };
       return addLog(next, action, `${attempt.corporate} copied ${attempt.venture}: threshold ${attempt.threshold}, roll ${rolled.value}, ${success ? 'success' : 'failure'}; SHARK badge awarded`);
     }
@@ -131,6 +131,21 @@ export function reduce(state: GameState, action: GameAction): GameState {
       }
       if (state.currentEvent === 'Demand boom') for (const id of Object.keys(VENTURES) as VentureId[]) {
         if (needMet(state, id, 'Marketing')) ventures[id] = { ...ventures[id], tech: ventures[id].tech + 2 };
+      }
+      if (state.mode === 'Advanced' && state.advancedConfig?.modules.relationalRents) {
+        for (const id of Object.keys(VENTURES) as VentureId[]) {
+          const v = ventures[id]; const ties = { ...v.equityTies }; let rent = 0;
+          for (const cid of Object.keys(CORPORATES) as CorporateId[]) {
+            const tie = ties[cid];
+            if (tie && isTrustedTieInRound(state, id, cid, state.round)) {
+              rent += 1;
+              ties[cid] = { ...tie, relationalPointsEarned: (tie.relationalPointsEarned ?? 0) + 1 };
+              const corporate = state.corporates[cid];
+              state = { ...state, corporates: { ...state.corporates, [cid]: { ...corporate, relationalPoints: corporate.relationalPoints + 1 } } };
+            }
+          }
+          if (rent) ventures[id] = { ...v, tech: v.tech + rent, equityTies: ties };
+        }
       }
       for (const id of Object.keys(VENTURES) as VentureId[]) {
         const v = ventures[id]; const due = VENTURES[id].burn; const paid = Math.min(v.tokens, due); const short = paid < due;
