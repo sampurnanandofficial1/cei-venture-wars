@@ -6,7 +6,6 @@ import { needSpecificity, isTrustedTieInRound, ventureNeeds } from '../engine/ad
 import { GUIDED_DEMO_ACTIONS, GUIDED_DEMO_CAPTIONS, guidedDemoState } from '../engine/demo';
 import { analyzeLuck } from '../engine/luck';
 import './style.css';
-import { SoloPractice } from './solo';
 const ventures=['VoltMind','LeafPak','FasalEye','PulseNode'] as const;
 const corporates=['Aryavarta','Nexus'] as const;
 const eventDescriptions:Record<string,string>={
