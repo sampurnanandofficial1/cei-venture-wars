@@ -4,6 +4,7 @@
 Phases 0–5 are the in-scope product release. Phase 6 (phone companion) and Phase 7 (optional solo practice) are explicitly deferred and are not blockers for this release.
 
 ## Production entry points
+- Latest release commit: `f24bb8bc0dca093d7553cd8e5b890fabf0022e47` (Pages deployment run #46163892786 succeeded).
 - Live site: https://sampurnanandofficial1.github.io/cei-venture-wars/
 - Classic v1 fallback: https://sampurnanandofficial1.github.io/cei-venture-wars/classic-v1/index.html
 - Release policy: describe a change as live only after the GitHub Pages workflow's verify and deploy jobs both succeed.
@@ -37,7 +38,7 @@ Implemented foundations:
 Remaining acceptance evidence:
 - The new Playwright workflow must pass on GitHub before this branch is merged and deployed.
 - Review its browser report for actual outcomes; do not infer success from test files existing.
-- Lighthouse performance budgets and axe-core WCAG audit are not claimed as passed.
+- Lighthouse performance budgets and axe-core WCAG audit have not been run and are not claimed as passed.
 - Manual visual inspection of A4 pagination and keyboard-only facilitation remains a release review item.
 
 ### Phase 6 — phone companion
