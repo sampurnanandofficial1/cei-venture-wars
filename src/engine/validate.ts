@@ -16,15 +16,15 @@ export function validate(state: GameState, action: GameAction): ValidationResult
       if (state.phase !== 'negotiate') return no('Deals can only be signed during negotiate and sign.', 'Open the negotiate step.');
       const v = state.ventures[action.venture]; const c = state.corporates[action.corporate];
       if (!v || !c) return no('Unknown venture or corporate.', 'Choose a listed game team.');
+      const prior = v.equityTies[action.corporate];
       const liaisonCost = action.liaison && !prior?.liaison ? 1 : 0;
       if (!Number.isInteger(action.tokens) || action.tokens < 0 || action.tokens + liaisonCost > c.tokens) return no(`${c.id} does not have ${action.tokens} tokens.`, 'Reduce the token amount to the available balance.');
       if (!Number.isInteger(action.stake) || action.stake < 5 || action.stake > 40 || action.stake % 5 !== 0) return no('Stake must be 5–40% in 5% steps per sheet.', 'Choose 5%, 10%, 15%, 20%, 25%, 30%, 35% or 40%.');
-      const prior = v.equityTies[action.corporate];
       if (foundersAfter(state, action.venture, action.stake) < MIN_FOUNDER_OWNERSHIP) return no(`Founders would fall below ${MIN_FOUNDER_OWNERSHIP}%.`, 'Lower the stake so founders retain at least 20%.');
       if (hasExclusivityConflict(state, action.venture, action.corporate)) return no(`${action.corporate} cannot sign: the other corporate has exclusivity.`, 'Remove the conflicting deal; exclusivity cannot be withdrawn.');
       const holder = boardHolder(state, action.venture, action.corporate);
       if (holder && action.allowBoardBlock === undefined) return no(`${CORPORATES[holder].name} holds a board seat on ${action.venture}.`, 'Record the holder’s choice: allow or block this deal.');
-      if (prior && !canUpgradeSeat(prior.governanceSeat ?? (prior.boardSeat ? 'board' : 'none'), action.governanceSeat ?? (action.boardSeat ? 'board' : 'none'))) return no('Governance seat cannot be downgraded.', 'Keep the existing seat or upgrade observer to board.');
+      if (prior && !canUpgradeSeat(prior.governanceSeat ?? (prior.boardSeat ? 'board' : 'none'), action.governanceSeat ?? (action.boardSeat ? 'board' : (prior.governanceSeat ?? (prior.boardSeat ? 'board' : 'none'))))) return no('Governance seat cannot be downgraded.', 'Keep the existing seat or upgrade observer to board.');
       if (prior && prior.disclosureLocked && action.disclosure === 'Full') return no('This tie is locked at Selective disclosure after a SHARK attempt.', 'Keep Selective disclosure.');
       return ok;
     }
