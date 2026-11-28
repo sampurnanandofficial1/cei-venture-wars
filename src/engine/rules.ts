@@ -1,5 +1,6 @@
 import { BASE_COPY_THRESHOLDS, CORPORATES, MIN_FOUNDER_OWNERSHIP, VENTURES, type CorporateId, type VentureId } from './constants';
 import type { Disclosure, GameState } from './types';
+import { supplyContractMeetsNeed } from './advanced';
 
 export function equityTie(state: GameState, venture: VentureId, corporate: CorporateId) {
   return state.ventures[venture].equityTies[corporate];
@@ -11,7 +12,9 @@ export function marketingMet(state: GameState, venture: VentureId): boolean {
   return Boolean(equityTie(state, venture, 'Nexus')) || state.ventures[venture].distributionAgreement;
 }
 export function needMet(state: GameState, venture: VentureId, need: 'Manufacturing' | 'Marketing'): boolean {
-  return need === 'Manufacturing' ? manufacturingMet(state, venture) : marketingMet(state, venture);
+  const equityOrDistribution = need === 'Manufacturing' ? manufacturingMet(state, venture) : marketingMet(state, venture);
+  return equityOrDistribution || (state.mode === 'Advanced' && Boolean(state.advancedConfig?.modules.complementaryAssets)
+    && supplyContractMeetsNeed(state.supplyContracts ?? [], venture, need));
 }
 export function multiplier(state: GameState, venture: VentureId): number {
   let value = 1;
@@ -19,6 +22,8 @@ export function multiplier(state: GameState, venture: VentureId): number {
     const tie = need === 'Manufacturing' ? equityTie(state, venture, 'Aryavarta') : equityTie(state, venture, 'Nexus');
     if (tie) value += tie.disclosure === 'Full' ? 2 : 1;
     else if (need === 'Marketing' && state.ventures[venture].distributionAgreement) value += 1;
+    else if (state.mode === 'Advanced' && state.advancedConfig?.modules.complementaryAssets
+      && supplyContractMeetsNeed(state.supplyContracts ?? [], venture, need)) value += 1;
   }
   return value;
 }
