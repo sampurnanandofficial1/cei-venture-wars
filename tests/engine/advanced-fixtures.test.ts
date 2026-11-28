@@ -92,7 +92,7 @@ describe('Phase 4 acceptance fixtures', () => {
       {type:'SET_EVENT',event:'Hot market'},
       {type:'SIGN_VC',venture:'LeafPak'},
       ...burn(), ...next(),
-      {type:'SET_EVENT',event:'Court backs patent holders'},
+      {type:'SET_EVENT',event:'Funding winter'},
       {type:'SIGN_VC',venture:'LeafPak'},
       ...burn(),
     ];
