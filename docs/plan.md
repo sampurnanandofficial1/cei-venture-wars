@@ -8,7 +8,7 @@ Replace the current single-file facilitator page with a tested, offline-capable 
 2. **Phase 1 — deterministic Classic engine.** Complete and merged to `main`.
 3. **Phase 2 — classroom product.** Deployed to GitHub Pages; original release preserved at `/classic-v1/`.
 4. **Phase 3 — teaching layer.** A first data-led debrief checkpoint is merged and deployed. Remaining acceptance work: guided F2 demo and playback controls, full D1/D2 expected-value/luck decomposition, approved rules/readings claim index, threshold calculator and deal preview. Do not mark Phase 3 complete until all gates pass.
-5. **Phase 4 — Advanced mode.** In progress on `phase4-advanced-mode`. Implement modules A–C, Advanced event cards, setup toggles, previews, projector marks, debrief lines and A1–A3/B1–B2/C1 fixtures.
+5. **Phase 4 — Advanced mode.** Rule foundation merged in PR #5 and deployed as a non-user-facing engine checkpoint. Full integration is in progress on `phase4-integration`: persisted Advanced configuration/state, reducer and scoring integration, Open Market contracts, governance rights, Advanced events, UI, and A1–A3/B1–B2/C1 fixtures remain.
 6. **Phase 5 — print, offline, accessibility, performance and documentation.** Only after Phases 3–4 acceptance.
 7. **Phase 6 — phone companion.** Only after explicit approval and Firebase configuration.
 8. **Phase 7 — optional solo practice.** Only after Phases 1–5 are verified.
