@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
   isTrustedTieInRound, needSpecificity, needMet, multiplier, relationalRentForTie, specializedNeedOwner, DEFAULT_ADVANCED_CONFIG,
-  type GameAction, type GameState, createGame, reduce, score, copyThreshold,
+  type GameAction, type GameState, createGame, reduce, score, copyThreshold, VENTURES,
 } from '../../src/engine';
 
 function play(actions: GameAction[]): GameState {
@@ -238,5 +238,29 @@ describe('Advanced module isolation', () => {
     state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
     state = reduce(state, { type: 'RESOLVE_BURN' });
     expect(state.corporates.Aryavarta.learningPoints).toBe(2);
+  });
+});
+
+
+describe('Advanced token conservation', () => {
+  it('accounts for equity, liaison transfers, VC funding, Open Market bank payments and burn', () => {
+    const totalTokens = (state: GameState) =>
+      Object.values(state.ventures).reduce((sum, v) => sum + v.tokens, 0)
+      + Object.values(state.corporates).reduce((sum, c) => sum + c.tokens, 0)
+      + state.vcTokens;
+    const initialTotal = 4 * 2 + 2 * 8 + 18;
+    let state = createGame(801, 'Token audit', 'token-audit', DEFAULT_ADVANCED_CONFIG);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: true, exclusivity: false });
+    state = reduce(state, { type: 'SIGN_VC', venture: 'LeafPak' });
+    state = reduce(state, { type: 'BUY_SUPPLY_CONTRACT', venture: 'LeafPak', need: 'Manufacturing' });
+    const bankContracts = (state.supplyContracts ?? []).reduce((sum, x) => sum + x.tokensPaid, 0);
+    expect(totalTokens(state) + bankContracts).toBe(initialTotal);
+
+    const burnPaid = Object.entries(state.ventures).reduce((sum, [id, v]) =>
+      sum + Math.min(v.tokens, VENTURES[id as keyof typeof VENTURES].burn), 0);
+    state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
+    state = reduce(state, { type: 'RESOLVE_BURN' });
+    expect(totalTokens(state) + bankContracts + burnPaid).toBe(initialTotal);
   });
 });
