@@ -6,7 +6,7 @@ Deliver a deterministic classroom simulation while preserving the original site 
 ## Current release
 - Live site: https://sampurnanandofficial1.github.io/cei-venture-wars/
 - Classic fallback: https://sampurnanandofficial1.github.io/cei-venture-wars/classic-v1/index.html
-- Latest deployed main SHA: 4d93588ef71db3f08a186926fcf0cca5e767d4e6 (GitHub Pages run #46142087235 succeeded). The 95% engine coverage gate is merged; its Pages deployment is separate from the verification run.
+- Latest deployed main SHA: 0748aae466237c8224363e945d999fa8ef02a0a4 (GitHub Pages run #46142438706 succeeded).
 - Releases are considered live only after the GitHub Pages workflow succeeds. A green workflow is not represented as a manual browser smoke test.
 
 ## Phase status
@@ -18,7 +18,7 @@ Repository hygiene, source exclusion, implementation plan and decision log are p
 Classic worked-example fixtures F1–F7 and engine invariants pass in CI. The original site is preserved under /classic-v1/.
 
 ### Phase 2 — classroom product
-A deployed React/Vite console, session setup, round/deal/SHARK/scoring/projector/debrief tabs, JSON persistence and export/import are available. The console is a functional baseline, not yet the complete dual-window facilitator/projector product described in the original brief. BroadcastChannel sync, timers, multi-level undo, CSV ledger export and Playwright leak tests remain outstanding.
+A deployed React/Vite console, session setup, round/deal/SHARK/scoring/projector/debrief tabs, JSON persistence and export/import are available. A separate projector window restores the same session and syncs through a per-session BroadcastChannel. A 30-minute elapsed timer with pause/resume and +30 seconds, replay-based single-action undo and CSV ledger export are implemented. Manual two-window sync, timer, undo and objective-leak checks remain outstanding; undo is one action at a time, not a multi-level history browser.
 
 ### Phase 3 — teaching layer
 **Acceptance checkpoint implemented and deployed:**
