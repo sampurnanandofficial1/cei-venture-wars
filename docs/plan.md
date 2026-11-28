@@ -5,8 +5,8 @@ Replace the current single-file facilitator page with a tested, offline-capable 
 
 ## Delivery sequence
 1. **Phase 0 — repository and decisions.** Keep course source material private, establish the `v2` branch, record constraints and architecture decisions. Complete.
-2. **Phase 1 — deterministic engine.** Implement constants, typed state/actions, seeded RNG, validation, reducer, scoring, replay/undo, persistence and Classic fixtures/regressions. Current implementation is on `v2`; CI verification is the release gate.
-3. **Phase 2 — classroom product.** Add Vite/React shell, accessible visual system, home/setup/console/projector, public-state sync, timer, classic-v1 fallback and Pages CI.
+2. **Phase 1 — deterministic engine.** Implement constants, typed state/actions, seeded RNG, validation, reducer, scoring, replay/undo, persistence and Classic fixtures/regressions. Complete and merged to `main`; CI and GitHub Pages deployment succeeded on 2026-11-28.
+3. **Phase 2 — classroom product.** In progress on `phase2-classroom-product`. Preserve the original site at `/classic-v1/`; add Vite/React shell, accessible visual system, home/setup/console/projector, public-state sync, timer and Pages CI.
 4. **Phase 3 — teaching layer.** Add debrief analysis, guided demo, rules and reading claims, using only approved claims from the brief and source reading summary.
 5. **Phase 4 — Advanced mode.** Add relational rents, complementary assets, governance rights and Advanced events, with the specified fixtures.
 6. **Phase 5 — print, offline, accessibility, performance and documentation.** Meet the quality bar and verify the deployed build.
