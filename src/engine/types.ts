@@ -15,6 +15,7 @@ export interface EquityTie {
   disclosureLocked: boolean;
   exclusivity: boolean;
   attempted: boolean;
+  relationalPointsEarned?: number;
   copyRound?: 1 | 2 | 3;
 }
 export interface VentureState {
@@ -35,6 +36,7 @@ export interface CorporateState {
   sharkBadges: number;
   copyPoints: number;
   learningPoints: number;
+  relationalPoints: number;
   revenueSharePoints: number;
 }
 export interface CopyAttempt {
