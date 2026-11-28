@@ -3,7 +3,7 @@ import { guidedDemoResult, guidedDemoState, GUIDED_DEMO_ACTIONS } from '../../sr
 
 describe('guided demo', () => {
   it('replays the full three-round teaching script and reaches the F2 PulseNode score', () => {
-    const { state, scores, pulseNodeFounderScore } = guidedDemoResult();
+    const { state, pulseNodeFounderScore } = guidedDemoResult();
     expect(state.round).toBe(3);
     expect(state.currentEvent).toBe('Funding winter');
     expect(state.copyAttempts).toMatchObject([{ corporate: 'Aryavarta', venture: 'PulseNode', round: 2, threshold: 3, roll: 2, success: true }]);
