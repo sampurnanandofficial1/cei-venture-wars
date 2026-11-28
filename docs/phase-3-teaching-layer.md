@@ -20,4 +20,4 @@ Make the simulation teach from the actual game record: provide a guided replay f
 5. Lint, tests, production build, manual live smoke test, then merge and deploy.
 
 ## Current boundary
-Phase 2 is deployed. Phase 3 is development-only on this branch and is not included in the live site. No Phase 3 acceptance gate is claimed complete until the numerical fixtures and demo regression pass.
+A first data-led debrief checkpoint is merged and deployed with Phase 3's initial release. It reports observed session outcomes from the action log. The guided F2 demo and playback controls, full D1/D2 expected-value and luck decomposition, approved rules/readings claim index, copy-threshold calculator and standalone deal preview remain outstanding. Do not mark Phase 3 complete until every numerical fixture and demo regression passes.
