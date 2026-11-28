@@ -21,6 +21,7 @@ function App(){
  const demoCaption=GUIDED_DEMO_CAPTIONS[Math.min(GUIDED_DEMO_CAPTIONS.length-1,Math.floor(demoStep/GUIDED_DEMO_ACTIONS.length*GUIDED_DEMO_CAPTIONS.length))]??'The game begins.';
  const calculatedThreshold=Math.max(0,([5,4,2][calcRound-1]??2)-(calcPatent?(calcEvent==='backlog'?0:calcEvent==='court'?2:1):0)-(calcVc?1:0));
  const previewTie=game?.ventures[previewVenture].equityTies[previewCorporate];
+ useEffect(()=>{if('serviceWorker' in navigator){navigator.serviceWorker.register('/cei-venture-wars/sw.js').catch(()=>{});}},[]);
  useEffect(()=>{if(!demoPlaying)return;const timer=window.setInterval(()=>setDemoStep(s=>{if(s>=GUIDED_DEMO_ACTIONS.length){setDemoPlaying(false);return s;}return s+1;}),Math.max(250,1800/demoSpeed));return ()=>window.clearInterval(timer);},[demoPlaying,demoSpeed]);
  useEffect(()=>{if(game){try{saveSession(game)}catch{}}},[game]);
  function act(a:GameAction){if(!game)return;try{setGame(reduce(game,a));setNotice('Action recorded.')}catch(e){setNotice(e instanceof Error?e.message:'Action rejected.')}}
