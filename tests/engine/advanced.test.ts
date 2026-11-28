@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import {
+  canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
+  isTrustedTieInRound, needSpecificity, relationalRentForTie, specializedNeedOwner,
+  type GameAction, type GameState, createGame, reduce,
+} from '../../src/engine';
+
+function play(actions: GameAction[]): GameState {
+  return actions.reduce(reduce, createGame(71));
+}
+
+describe('Advanced mode rule primitives', () => {
+  it('classifies generic and specialized needs exactly', () => {
+    expect(needSpecificity('VoltMind', 'Manufacturing')).toBe('specialized');
+    expect(needSpecificity('PulseNode', 'Manufacturing')).toBe('specialized');
+    expect(needSpecificity('LeafPak', 'Manufacturing')).toBe('generic');
+    expect(needSpecificity('LeafPak', 'Marketing')).toBe('generic');
+    expect(needSpecificity('FasalEye', 'Marketing')).toBe('generic');
+    expect(needSpecificity('PulseNode', 'Marketing')).toBe('generic');
+    expect(canBuySupplyContract('VoltMind', 'Manufacturing')).toBe(false);
+    expect(canBuySupplyContract('PulseNode', 'Marketing')).toBe(true);
+    expect(specializedNeedOwner('PulseNode', 'Manufacturing')).toBe('Aryavarta');
+    expect(specializedNeedOwner('LeafPak', 'Marketing')).toBeNull();
+  });
+
+  it('requires two consecutive Full rounds before a relational rent is earned', () => {
+    const state = play([
+      { type: 'SET_EVENT', event: 'Funding winter' },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'OPEN_SHARK_PHASE' },
+      { type: 'RESOLVE_BURN' },
+      { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Hot market' },
+    ]);
+    expect(isTrustedTieInRound(state, 'PulseNode', 'Aryavarta', 2)).toBe(true);
+    expect(relationalRentForTie(state, 'PulseNode', 'Aryavarta', 2)).toEqual({
+      ventureTechByTie: 1, corporatePointsByTie: 1, forfeited: false,
+    });
+  });
+
+  it('retains previously earned venture Tech but forfeits all relational points after betrayal', () => {
+    const beforeCopy = play([
+      { type: 'SET_EVENT', event: 'Funding winter' },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'OPEN_SHARK_PHASE' },
+      { type: 'RESOLVE_BURN' },
+      { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Hot market' },
+      { type: 'OPEN_SHARK_PHASE' },
+      { type: 'RECORD_COPY_SLIP', corporate: 'Aryavarta', venture: 'PulseNode' },
+      { type: 'RESOLVE_COPY', attemptIndex: 0, roll: 6 },
+    ]);
+    expect(relationalRentForTie(beforeCopy, 'PulseNode', 'Aryavarta', 2)).toEqual({
+      ventureTechByTie: 1, corporatePointsByTie: 0, forfeited: true,
+    });
+    expect(isTrustedTieInRound(beforeCopy, 'PulseNode', 'Aryavarta', 2)).toBe(true);
+  });
+
+  it('scores observer and board seats equally for learning, but only board remains a blocking tier', () => {
+    expect(governanceLearningPerRound('Strategic', 'Full', { seat: 'observer', liaison: true })).toBe(4);
+    expect(governanceLearningPerRound('Strategic', 'Full', { seat: 'board', liaison: true })).toBe(4);
+    expect(governanceLearningPerRound('Strategic', 'Selective', { seat: 'none', liaison: false })).toBe(1);
+    expect(governanceLearningPerRound('Financial', 'Full', { seat: 'board', liaison: true })).toBe(0);
+    expect(canUpgradeSeat('none', 'observer')).toBe(true);
+    expect(canUpgradeSeat('observer', 'board')).toBe(true);
+    expect(canUpgradeSeat('board', 'observer')).toBe(false);
+  });
+
+  it('removes two tokens from circulation per generic supply contract', () => {
+    expect(contractTokensRemoved([
+      { venture: 'LeafPak', need: 'Manufacturing', tokensPaid: 2, signedRound: 1 },
+      { venture: 'FasalEye', need: 'Marketing', tokensPaid: 2, signedRound: 2 },
+    ])).toBe(4);
+  });
+});
