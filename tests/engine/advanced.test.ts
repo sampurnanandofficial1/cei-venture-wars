@@ -219,7 +219,7 @@ describe('Advanced module isolation', () => {
       { type: 'SET_EVENT', event: 'Hot market' }, { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' },
     ];
     state = actions.reduce(reduce, state);
-    expect(state.ventures.PulseNode.tech).toBe(10);
+    expect(state.ventures.PulseNode.tech).toBe(8); // 2 Tech lost to the normal burn shortfall; no relational Tech was added.
     expect(state.corporates.Aryavarta.relationalPoints).toBe(0);
   });
 
