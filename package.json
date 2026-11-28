@@ -6,12 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests",
-    "preview": "vite preview --host 0.0.0.0"
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "^5.2.6",
