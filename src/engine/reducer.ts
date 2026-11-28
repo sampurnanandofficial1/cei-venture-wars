@@ -132,19 +132,7 @@ export function reduce(state: GameState, action: GameAction): GameState {
     }
     case 'RESOLVE_BURN': {
       const ventures = { ...state.ventures };
-      // C7: resolve the event's end-of-round Tech effect before token burn and any burn shortfall.
-      if (state.currentEvent === 'Supply-chain shock') for (const id of Object.keys(VENTURES) as VentureId[]) {
-        if (VENTURES[id].needs.some((need) => need === 'Manufacturing') && !needMet(state, id, 'Manufacturing')) ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech - 1) };
-      }
-      if (state.currentEvent === 'Demand boom') for (const id of Object.keys(VENTURES) as VentureId[]) {
-        if (needMet(state, id, 'Marketing')) ventures[id] = { ...ventures[id], tech: ventures[id].tech + 2 };
-      }
-      if (state.mode === 'Advanced' && state.currentEvent === 'Design standard emerges') {
-        for (const id of Object.keys(VENTURES) as VentureId[]) {
-          const allNeedsMet = VENTURES[id].needs.every(need => needMet(state, id, need));
-          ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech + (allNeedsMet ? 2 : -1)) };
-        }
-      }
+      // Module A trust is resolved after SHARK and before this round's event effects.
       if (state.mode === 'Advanced' && state.advancedConfig?.modules.relationalRents) {
         for (const id of Object.keys(VENTURES) as VentureId[]) {
           const v = ventures[id]; const ties = { ...v.equityTies }; let rent = 0;
@@ -160,6 +148,21 @@ export function reduce(state: GameState, action: GameAction): GameState {
           if (rent) ventures[id] = { ...v, tech: v.tech + rent, equityTies: ties };
         }
       }
+      // C7: event effects resolve after SHARK and relational trust, before token burn.
+      if (state.currentEvent === 'Supply-chain shock') for (const id of Object.keys(VENTURES) as VentureId[]) {
+        if (VENTURES[id].needs.some((need) => need === 'Manufacturing') && !needMet(state, id, 'Manufacturing')) {
+          ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech - 1) };
+        }
+      }
+      if (state.currentEvent === 'Demand boom') for (const id of Object.keys(VENTURES) as VentureId[]) {
+        if (needMet(state, id, 'Marketing')) ventures[id] = { ...ventures[id], tech: ventures[id].tech + 2 };
+      }
+      if (state.mode === 'Advanced' && state.currentEvent === 'Design standard emerges') {
+        for (const id of Object.keys(VENTURES) as VentureId[]) {
+          const allNeedsMet = VENTURES[id].needs.every(need => needMet(state, id, need));
+          ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech + (allNeedsMet ? 2 : -1)) };
+        }
+      }
       for (const id of Object.keys(VENTURES) as VentureId[]) {
         const v = ventures[id]; const due = VENTURES[id].burn; const paid = Math.min(v.tokens, due); const short = paid < due;
         ventures[id] = { ...v, tokens: v.tokens - paid, tech: short ? Math.max(0, v.tech - SHORTFALL_TECH_DAMAGE) : v.tech,
@@ -167,15 +170,15 @@ export function reduce(state: GameState, action: GameAction): GameState {
       }
       const corporates = { ...state.corporates };
       for (const cid of Object.keys(CORPORATES) as CorporateId[]) {
-        const c = corporates[cid];
-        const learning = c.objective === 'Strategic' ? (Object.values(ventures).reduce((sum, v) => {
+        const corporate = corporates[cid];
+        const learning = corporate.objective === 'Strategic' ? (Object.values(ventures).reduce((sum, v) => {
           const tie = v.equityTies[cid]; if (!tie) return sum;
           const disclosure = tie.disclosureByRound[state.round] ?? tie.disclosure;
           return sum + (state.mode === 'Advanced' && state.advancedConfig?.modules.governanceRights
-            ? governanceLearningPerRound(c.objective, disclosure, { seat: tie.governanceSeat ?? (tie.boardSeat ? 'board' : 'none'), liaison: Boolean(tie.liaison) })
+            ? governanceLearningPerRound(corporate.objective, disclosure, { seat: tie.governanceSeat ?? (tie.boardSeat ? 'board' : 'none'), liaison: Boolean(tie.liaison) })
             : (disclosure === 'Full' ? 2 : 1) + (tie.boardSeat ? 1 : 0));
         }, 0)) : 0;
-        corporates[cid] = { ...c, learningPoints: c.learningPoints + learning };
+        corporates[cid] = { ...corporate, learningPoints: corporate.learningPoints + learning };
       }
       next = { ...state, ventures, corporates, phase: state.round === 3 ? 'scoring' : 'burn', ledger: state.ledger };
       return addLog(next, action, `Round ${state.round}: burn resolved; tokens paid and shortfalls applied`);
