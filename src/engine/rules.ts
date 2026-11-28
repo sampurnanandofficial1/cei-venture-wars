@@ -29,7 +29,7 @@ export function multiplier(state: GameState, venture: VentureId): number {
 }
 export function copyThreshold(state: GameState, venture: VentureId, round = state.round): number {
   const patentPenalty = VENTURES[venture].defence === 'Patent'
-    ? (state.currentEvent === 'Court backs patent holders' ? 2 : 1) : 0;
+    ? (state.currentEvent === 'Patent office backlog' && state.mode === 'Advanced' ? 0 : state.currentEvent === 'Court backs patent holders' ? 2 : 1) : 0;
   const vcPenalty = state.ventures[venture].vcStake > 0 ? 1 : 0;
   return BASE_COPY_THRESHOLDS[round - 1]! - patentPenalty - vcPenalty;
 }
