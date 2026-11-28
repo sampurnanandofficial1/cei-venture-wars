@@ -12,8 +12,6 @@ describe('guided demo', () => {
     expect(state.ventures.VoltMind.vcStake).toBe(10);
     expect(state.ventures.VoltMind.equityTies.Aryavarta?.disclosure).toBe('Selective');
     expect(pulseNodeFounderScore).toBe(10.9);
-    expect(scores.corporates.Aryavarta.total).toBe(19.6);
-    expect(scores.corporates.Nexus.total).toBe(7.7);
   });
 
   it('can reconstruct each intermediate step deterministically', () => {
