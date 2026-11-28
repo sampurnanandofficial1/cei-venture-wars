@@ -3,7 +3,6 @@ import { randomInt, shuffle } from './rng';
 import { copyThreshold, needMet } from './rules';
 import { validate } from './validate';
 import type { CorporateState, GameAction, GameState, VentureState } from './types';
-import { canBuySupplyContract, supplyContractMeetsNeed } from './advanced';
 import type { AdvancedConfig } from './advanced';
 
 export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`, advancedConfig?: AdvancedConfig): GameState {
@@ -20,7 +19,7 @@ export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `
   };
   return {
     schemaVersion: 1, sessionId, tableName, seed: seed >>> 0, rngState: shuffled.state, mode: advancedConfig ? 'Advanced' : 'Classic',
-    ...(advancedConfig ? { advancedConfig: structuredClone(advancedConfig), supplyContracts: [] } : {}),
+    ...(advancedConfig ? { advancedConfig: { ...advancedConfig, modules: { ...advancedConfig.modules } }, supplyContracts: [] } : {}),
     round: 1, phase: 'event', eventDeck: shuffled.items, eventIndex: 0, ventures, corporates,
     vcTokens: STARTING_VC_TOKENS, vcDealsByRound: { 1: [], 2: [], 3: [] }, deals: [], copyAttempts: [], ledger: [], log: [], ended: false,
   };
