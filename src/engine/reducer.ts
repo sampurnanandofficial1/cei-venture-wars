@@ -3,8 +3,10 @@ import { randomInt, shuffle } from './rng';
 import { copyThreshold, needMet } from './rules';
 import { validate } from './validate';
 import type { CorporateState, GameAction, GameState, VentureState } from './types';
+import { canBuySupplyContract, supplyContractMeetsNeed } from './advanced';
+import type { AdvancedConfig } from './advanced';
 
-export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`): GameState {
+export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`, advancedConfig?: AdvancedConfig): GameState {
   const shuffled = shuffle(EVENT_DECK, seed >>> 0);
   const ventures = {} as Record<VentureId, VentureState>;
   for (const id of Object.keys(VENTURES) as VentureId[]) ventures[id] = {
@@ -17,7 +19,8 @@ export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `
     revealed: false, sharkBadges: 0, copyPoints: 0, learningPoints: 0, revenueSharePoints: 0,
   };
   return {
-    schemaVersion: 1, sessionId, tableName, seed: seed >>> 0, rngState: shuffled.state, mode: 'Classic',
+    schemaVersion: 1, sessionId, tableName, seed: seed >>> 0, rngState: shuffled.state, mode: advancedConfig ? 'Advanced' : 'Classic',
+    ...(advancedConfig ? { advancedConfig: structuredClone(advancedConfig), supplyContracts: [] } : {}),
     round: 1, phase: 'event', eventDeck: shuffled.items, eventIndex: 0, ventures, corporates,
     vcTokens: STARTING_VC_TOKENS, vcDealsByRound: { 1: [], 2: [], 3: [] }, deals: [], copyAttempts: [], ledger: [], log: [], ended: false,
   };
@@ -79,6 +82,13 @@ export function reduce(state: GameState, action: GameAction): GameState {
       next = { ...state, ventures: { ...state.ventures, [action.venture]: { ...v, distributionAgreement: true } },
         deals: [...state.deals, { kind: 'distribution', round: state.round, venture: action.venture, investor: 'Nexus', tokens: 0, stake: 0 }] };
       return addLog(next, action, `Round ${state.round}: Nexus signs a Distribution Agreement with ${action.venture}`);
+    }
+    case 'BUY_SUPPLY_CONTRACT': {
+      const contracts = state.supplyContracts ?? [];
+      const contract = { venture: action.venture, need: action.need, tokensPaid: 2 as const, signedRound: state.round };
+      next = { ...state, ventures: { ...state.ventures, [action.venture]: { ...state.ventures[action.venture], tokens: state.ventures[action.venture].tokens - 2 } },
+        supplyContracts: [...contracts, contract] };
+      return addLog(next, action, `Round ${state.round}: ${action.venture} buys an Open Market ${action.need} supply contract — 2 tokens paid to bank`);
     }
     case 'REVEAL_OBJECTIVE': {
       const c = state.corporates[action.corporate];
