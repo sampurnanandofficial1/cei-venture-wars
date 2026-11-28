@@ -138,3 +138,36 @@ describe('Advanced relational-rent reducer integration', () => {
     expect(state.corporates.Aryavarta.relationalPoints).toBe(0);
   });
 });
+
+
+describe('Advanced governance reducer integration', () => {
+  it('transfers one liaison token and awards Strategic learning for an observer seat', () => {
+    let state = createGame(111, 'Governance test', 'governance-test', DEFAULT_ADVANCED_CONFIG);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    const corporateBefore = state.corporates.Aryavarta.tokens;
+    const ventureBefore = state.ventures.PulseNode.tokens;
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: true, exclusivity: false });
+    expect(state.corporates.Aryavarta.tokens).toBe(corporateBefore - 3);
+    expect(state.ventures.PulseNode.tokens).toBe(ventureBefore + 3);
+    expect(state.ventures.PulseNode.equityTies.Aryavarta?.governanceSeat).toBe('observer');
+    state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
+    state = reduce(state, { type: 'RESOLVE_BURN' });
+    expect(state.corporates.Aryavarta.learningPoints).toBe(4);
+  });
+
+  it('allows observer-to-board upgrade but rejects downgrade and does not charge liaison twice', () => {
+    let state = createGame(112, 'Governance upgrade', 'governance-upgrade', DEFAULT_ADVANCED_CONFIG);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: true, exclusivity: false });
+    state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
+    state = reduce(state, { type: 'RESOLVE_BURN' });
+    state = reduce(state, { type: 'NEXT_ROUND' });
+    state = reduce(state, { type: 'SET_EVENT', event: 'Hot market' });
+    const before = state.corporates.Aryavarta.tokens;
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 1, stake: 5, disclosure: 'Full', boardSeat: true, governanceSeat: 'board', liaison: true, exclusivity: false });
+    expect(state.corporates.Aryavarta.tokens).toBe(before - 1);
+    expect(state.ventures.PulseNode.equityTies.Aryavarta?.governanceSeat).toBe('board');
+    expect(() => reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 0, stake: 5, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: false, exclusivity: false }))
+      .toThrow(/cannot be downgraded/i);
+  });
+});
