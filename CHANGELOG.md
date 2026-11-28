@@ -8,7 +8,7 @@
 - Added facilitator, rules-delta, learning-claims and how-it-works documentation.
 
 
-## Unreleased — Phase 5 release candidate
+## 2026-11-28 — Phase 5 final release
 - Added Playwright browser acceptance tests for classroom startup, separate projector launch, local session restoration, mobile layout, print-pack categories and offline shell reload.
 - Changed GitHub Pages deployment to require typecheck, unit tests, lint, production build and browser acceptance tests.
 - Updated the facilitator guide and release plan; Phases 6 and 7 are explicitly deferred and excluded from this release.
