@@ -84,7 +84,7 @@ describe('Phase 4 acceptance fixtures', () => {
 
   it('B1: LeafPak VC, generic Manufacturing contract and Distribution Agreement meet both needs without shortfall', () => {
     const actions: GameAction[] = [
-      {type:'SET_EVENT',event:'Funding winter'},
+      {type:'SET_EVENT',event:'Court backs patent holders'},
       {type:'SIGN_VC',venture:'LeafPak'},
       {type:'BUY_SUPPLY_CONTRACT',venture:'LeafPak',need:'Manufacturing'},
       {type:'SIGN_DISTRIBUTION',venture:'LeafPak'},
