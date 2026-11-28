@@ -276,3 +276,26 @@ describe('Advanced undo compatibility', () => {
     expect(restored.log).toHaveLength(0);
   });
 });
+
+describe('Advanced event and relational ordering', () => {
+  it('resolves Trusted relational rent before the Design Standard end-of-round Tech loss', () => {
+    let state=createGame(151,'Ordering','ordering',DEFAULT_ADVANCED_CONFIG);
+    state=reduce(state,{type:'SET_EVENT',event:'Funding winter'});
+    state=reduce(state,{type:'SIGN_EQUITY',venture:'PulseNode',corporate:'Aryavarta',tokens:2,stake:10,disclosure:'Full',boardSeat:false,exclusivity:false});
+    state.ventures.PulseNode.tokens=20;
+    state=reduce(state,{type:'OPEN_SHARK_PHASE'});
+    state=reduce(state,{type:'RESOLVE_BURN'});
+    state=reduce(state,{type:'NEXT_ROUND'});
+    state=reduce(state,{type:'SET_EVENT',event:'Hot market'});
+    state=reduce(state,{type:'OPEN_SHARK_PHASE'});
+    state=reduce(state,{type:'RESOLVE_BURN'});
+    state=reduce(state,{type:'NEXT_ROUND'});
+    state=reduce(state,{type:'SET_EVENT',event:'Design standard emerges'});
+    state.ventures.PulseNode.tech=0;
+    state.ventures.PulseNode.tokens=20;
+    state=reduce(state,{type:'OPEN_SHARK_PHASE'});
+    state=reduce(state,{type:'RESOLVE_BURN'});
+    expect(state.ventures.PulseNode.tech).toBe(0);
+    expect(state.corporates.Aryavarta.relationalPoints).toBe(2);
+  });
+});
