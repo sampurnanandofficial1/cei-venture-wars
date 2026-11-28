@@ -5,5 +5,5 @@ export function replay(seed: number, actions: readonly GameAction[], tableName =
   return actions.reduce((state, action) => reduce(state, action), createGame(seed, tableName, sessionId, advancedConfig));
 }
 export function undo(state: GameState): GameState {
-  return replay(state.seed, state.log.slice(0, -1), state.tableName, state.sessionId);
+  return replay(state.seed, state.log.slice(0, -1), state.tableName, state.sessionId, state.advancedConfig);
 }

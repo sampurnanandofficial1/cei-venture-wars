@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
   isTrustedTieInRound, needSpecificity, needMet, multiplier, relationalRentForTie, specializedNeedOwner, DEFAULT_ADVANCED_CONFIG,
-  type GameAction, type GameState, createGame, reduce, score, copyThreshold, VENTURES,
+  type GameAction, type GameState, createGame, reduce, score, copyThreshold, VENTURES, undo,
 } from '../../src/engine';
 
 function play(actions: GameAction[]): GameState {
@@ -262,5 +262,17 @@ describe('Advanced token conservation', () => {
     state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
     state = reduce(state, { type: 'RESOLVE_BURN' });
     expect(totalTokens(state) + bankContracts + burnPaid).toBe(initialTotal);
+  });
+});
+
+describe('Advanced undo compatibility', () => {
+  it('preserves Advanced mode and module switches when undoing', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules, relationalRents: false } };
+    let state = createGame(141, 'Undo Advanced', 'undo-advanced', config);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    const restored = undo(state);
+    expect(restored.mode).toBe('Advanced');
+    expect(restored.advancedConfig?.modules.relationalRents).toBe(false);
+    expect(restored.log).toHaveLength(0);
   });
 });

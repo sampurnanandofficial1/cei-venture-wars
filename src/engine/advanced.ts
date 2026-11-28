@@ -77,7 +77,7 @@ export function isTrustedTieInRound(
   const tie = state.ventures[venture].equityTies[corporate];
   if (!tie) return false;
   const previous = (round - 1) as 1 | 2 | 3;
-  const disclosureFor = (r: 1 | 2 | 3): Disclosure => tie.disclosureByRound[r] ?? tie.disclosure;
+  const disclosureFor = (r: 1 | 2 | 3): Disclosure | undefined => tie.disclosureByRound[r];
   const betrayed = state.copyAttempts.some(
     attempt => attempt.venture === venture && attempt.corporate === corporate && attempt.round <= round,
   );

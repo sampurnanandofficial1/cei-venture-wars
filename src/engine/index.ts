@@ -8,3 +8,5 @@ export * from './score';
 export * from './replay';
 export * from './analysis';
 export * from './advanced';
+
+export * from './demo';
