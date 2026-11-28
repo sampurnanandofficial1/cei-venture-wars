@@ -4,7 +4,6 @@ import { createGame, reduce, score, analyzeSession, DEFAULT_ADVANCED_CONFIG, typ
 import { saveSession, exportSession, importSession } from '../state/persistence';
 import { needSpecificity, isTrustedTieInRound, ventureNeeds } from '../engine/advanced';
 import { GUIDED_DEMO_ACTIONS, GUIDED_DEMO_CAPTIONS, guidedDemoState } from '../engine/demo';
-import { copyThreshold } from '../engine/rules';
 import './style.css';
 const ventures=['VoltMind','LeafPak','FasalEye','PulseNode'] as const;
 const corporates=['Aryavarta','Nexus'] as const;
@@ -22,7 +21,6 @@ function App(){
  const demoCaption=GUIDED_DEMO_CAPTIONS[Math.min(GUIDED_DEMO_CAPTIONS.length-1,Math.floor(demoStep/GUIDED_DEMO_ACTIONS.length*GUIDED_DEMO_CAPTIONS.length))]??'The game begins.';
  const calculatedThreshold=Math.max(0,([5,4,2][calcRound-1]??2)-(calcPatent?(calcEvent==='backlog'?0:calcEvent==='court'?2:1):0)-(calcVc?1:0));
  const previewTie=game?.ventures[previewVenture].equityTies[previewCorporate];
- const previewMultiplier=1+((game?.ventures[previewVenture].equityTies[previewCorporate]?.stake??0)>0? (previewDisclosure==='Full'?2:1): (previewDisclosure==='Full'?2:1));
  useEffect(()=>{if(!demoPlaying)return;const timer=window.setInterval(()=>setDemoStep(s=>{if(s>=GUIDED_DEMO_ACTIONS.length){setDemoPlaying(false);return s;}return s+1;}),Math.max(250,1800/demoSpeed));return ()=>window.clearInterval(timer);},[demoPlaying,demoSpeed]);
  useEffect(()=>{if(game){try{saveSession(game)}catch{}}},[game]);
  function act(a:GameAction){if(!game)return;try{setGame(reduce(game,a));setNotice('Action recorded.')}catch(e){setNotice(e instanceof Error?e.message:'Action rejected.')}}
