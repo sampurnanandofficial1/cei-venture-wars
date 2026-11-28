@@ -1,8 +1,8 @@
-name: Engine verification
+name: Phase 2 build and engine verification
 
 on:
   push:
-    branches: [v2]
+    branches: [phase2-classroom-product]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,15 +11,20 @@ permissions:
   contents: read
 
 jobs:
-  engine:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run lint
+      - name: Install dependencies and refresh lockfile
+        run: npm install --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Classic engine fixtures and invariants
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
