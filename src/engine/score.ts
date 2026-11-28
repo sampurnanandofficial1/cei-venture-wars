@@ -2,7 +2,7 @@ import { CORPORATES, VENTURES, type CorporateId, type VentureId } from './consta
 import { multiplier } from './rules';
 import type { GameState } from './types';
 export interface VentureScore { venture: VentureId; tech: number; multiplier: number; value: number; founderOwnership: number; tokens: number; founderScore: number }
-export interface CorporateScore { corporate: CorporateId; objective: string; stakeValue: number; revenueShare: number; unspentTokens: number; learning: number; copy: number; total: number }
+export interface CorporateScore { corporate: CorporateId; objective: string; stakeValue: number; revenueShare: number; unspentTokens: number; learning: number; relational: number; copy: number; total: number }
 function roundOneDecimal(numerator: number, denominator = 1): number {
   const scaled = Math.round((numerator * 10) / denominator);
   return scaled / 10;
@@ -26,7 +26,7 @@ export function score(state: GameState) {
     const revenueShare = roundOneDecimal(revenueNumerator, 100);
     const unspentTokens = c.tokens;
     corporates[id] = { corporate: id, objective: c.objective, stakeValue, revenueShare, unspentTokens,
-      learning: c.learningPoints, copy: c.copyPoints, total: roundOneDecimal(stakeNumerator + revenueNumerator, 100) + unspentTokens + c.learningPoints + c.copyPoints };
+      learning: c.learningPoints, relational: c.relationalPoints, copy: c.copyPoints, total: roundOneDecimal(stakeNumerator + revenueNumerator, 100) + unspentTokens + c.learningPoints + c.relationalPoints + c.copyPoints };
   }
   return { ventures, corporates, vcValue: roundOneDecimal(Object.keys(VENTURES).reduce((sum, key) => {
     const id = key as VentureId; return sum + state.ventures[id].vcStake * ventures[id].value;
