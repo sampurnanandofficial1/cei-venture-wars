@@ -13,3 +13,5 @@
 - Changed GitHub Pages deployment to require typecheck, unit tests, lint, production build and browser acceptance tests.
 - Updated the facilitator guide and release plan; Phases 6 and 7 are explicitly deferred and excluded from this release.
 - Lighthouse and axe-core audits are not represented as completed; manual print and keyboard-only review remain documented acceptance items.
+
+- Hardened the mobile facilitator toolbar and run browser checks against the production preview build.
