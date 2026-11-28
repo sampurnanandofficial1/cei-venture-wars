@@ -206,3 +206,37 @@ describe('Advanced event integration', () => {
     expect(state.ventures.LeafPak.tech).toBe(techBefore - 1);
   });
 });
+
+
+describe('Advanced module isolation', () => {
+  it('does not accrue relational rents when Module A is disabled', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules, relationalRents: false } };
+    let state = createGame(131, 'Module A off', 'module-a-off', config);
+    const actions: GameAction[] = [
+      { type: 'SET_EVENT', event: 'Funding winter' },
+      { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false },
+      { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' }, { type: 'NEXT_ROUND' },
+      { type: 'SET_EVENT', event: 'Hot market' }, { type: 'OPEN_SHARK_PHASE' }, { type: 'RESOLVE_BURN' },
+    ];
+    state = actions.reduce(reduce, state);
+    expect(state.ventures.PulseNode.tech).toBe(10);
+    expect(state.corporates.Aryavarta.relationalPoints).toBe(0);
+  });
+
+  it('rejects Open Market contracts when Module B is disabled', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules, complementaryAssets: false } };
+    let state = createGame(132, 'Module B off', 'module-b-off', config);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    expect(() => reduce(state, { type: 'BUY_SUPPLY_CONTRACT', venture: 'LeafPak', need: 'Manufacturing' })).toThrow(/not enabled/i);
+  });
+
+  it('uses Classic learning calculation when Module C is disabled', () => {
+    const config = { ...DEFAULT_ADVANCED_CONFIG, modules: { ...DEFAULT_ADVANCED_CONFIG.modules, governanceRights: false } };
+    let state = createGame(133, 'Module C off', 'module-c-off', config);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Funding winter' });
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: false, exclusivity: false });
+    state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
+    state = reduce(state, { type: 'RESOLVE_BURN' });
+    expect(state.corporates.Aryavarta.learningPoints).toBe(2);
+  });
+});
