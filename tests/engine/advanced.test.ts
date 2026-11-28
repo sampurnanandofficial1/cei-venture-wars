@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canBuySupplyContract, canUpgradeSeat, contractTokensRemoved, governanceLearningPerRound,
   isTrustedTieInRound, needSpecificity, needMet, multiplier, relationalRentForTie, specializedNeedOwner, DEFAULT_ADVANCED_CONFIG,
-  type GameAction, type GameState, createGame, reduce, score,
+  type GameAction, type GameState, createGame, reduce, score, copyThreshold,
 } from '../../src/engine';
 
 function play(actions: GameAction[]): GameState {
@@ -169,5 +169,40 @@ describe('Advanced governance reducer integration', () => {
     expect(state.ventures.PulseNode.equityTies.Aryavarta?.governanceSeat).toBe('board');
     expect(() => reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 0, stake: 5, disclosure: 'Full', boardSeat: false, governanceSeat: 'observer', liaison: false, exclusivity: false }))
       .toThrow(/cannot be downgraded/i);
+  });
+});
+
+
+describe('Advanced event integration', () => {
+  it('includes the three Advanced cards only in Advanced sessions', () => {
+    const classic = createGame(121);
+    const advanced = createGame(121, 'Advanced events', 'advanced-events', DEFAULT_ADVANCED_CONFIG);
+    expect(classic.eventDeck).toHaveLength(6);
+    expect(advanced.eventDeck).toHaveLength(9);
+    expect(advanced.eventDeck).toEqual(expect.arrayContaining(['Patent office backlog', 'Internal politics at HQ', 'Design standard emerges']));
+  });
+
+  it('removes the patent penalty during Patent Office Backlog', () => {
+    const advanced = createGame(122, 'Patent backlog', 'patent-backlog', DEFAULT_ADVANCED_CONFIG);
+    const state = reduce(advanced, { type: 'SET_EVENT', event: 'Patent office backlog' });
+    expect(copyThreshold(state, 'LeafPak')).toBe(5);
+  });
+
+  it('limits each corporate to one equity term sheet during Internal Politics', () => {
+    let state = createGame(123, 'HQ politics', 'hq-politics', DEFAULT_ADVANCED_CONFIG);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Internal politics at HQ' });
+    state = reduce(state, { type: 'SIGN_EQUITY', venture: 'PulseNode', corporate: 'Aryavarta', tokens: 2, stake: 10, disclosure: 'Full', boardSeat: false, exclusivity: false });
+    expect(() => reduce(state, { type: 'SIGN_EQUITY', venture: 'LeafPak', corporate: 'Aryavarta', tokens: 1, stake: 5, disclosure: 'Selective', boardSeat: false, exclusivity: false }))
+      .toThrow(/one equity term sheet/i);
+    expect(() => reduce(state, { type: 'SIGN_DISTRIBUTION', venture: 'LeafPak' })).not.toThrow();
+  });
+
+  it('applies Design Standard at end of round based on all needs being met', () => {
+    let state = createGame(124, 'Design standard', 'design-standard', DEFAULT_ADVANCED_CONFIG);
+    state = reduce(state, { type: 'SET_EVENT', event: 'Design standard emerges' });
+    const techBefore = state.ventures.LeafPak.tech;
+    state = reduce(state, { type: 'OPEN_SHARK_PHASE' });
+    state = reduce(state, { type: 'RESOLVE_BURN' });
+    expect(state.ventures.LeafPak.tech).toBe(techBefore - 1);
   });
 });

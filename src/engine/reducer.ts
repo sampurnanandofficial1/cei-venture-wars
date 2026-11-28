@@ -1,4 +1,4 @@
-import { CORPORATES, EVENT_DECK, SHORTFALL_TECH_DAMAGE, STRATEGIC_COPY_GAIN, FAILED_COPY_PENALTY, COPY_TECH_DAMAGE, STARTING_CORPORATE_TOKENS, STARTING_VC_TOKENS, STARTING_VENTURE_TOKENS, VENTURES, type CorporateId, type EventId, type VentureId } from './constants';
+import { ADVANCED_EVENT_DECK, CORPORATES, EVENT_DECK, SHORTFALL_TECH_DAMAGE, STRATEGIC_COPY_GAIN, FAILED_COPY_PENALTY, COPY_TECH_DAMAGE, STARTING_CORPORATE_TOKENS, STARTING_VC_TOKENS, STARTING_VENTURE_TOKENS, VENTURES, type CorporateId, type EventId, type VentureId } from './constants';
 import { randomInt, shuffle } from './rng';
 import { copyThreshold, needMet } from './rules';
 import { validate } from './validate';
@@ -7,7 +7,8 @@ import type { AdvancedConfig } from './advanced';
 import { isTrustedTieInRound, governanceLearningPerRound, canUpgradeSeat, liaisonSigningTransfer } from './advanced';
 
 export function createGame(seed = 20261128, tableName = 'Table A', sessionId = `sws-${seed}`, advancedConfig?: AdvancedConfig): GameState {
-  const shuffled = shuffle(EVENT_DECK, seed >>> 0);
+  const deck = advancedConfig ? [...EVENT_DECK, ...(advancedConfig.mode === 'Advanced' ? ADVANCED_EVENT_DECK : [])] : [...EVENT_DECK];
+  const shuffled = shuffle(deck, seed >>> 0);
   const ventures = {} as Record<VentureId, VentureState>;
   for (const id of Object.keys(VENTURES) as VentureId[]) ventures[id] = {
     id, tech: VENTURES[id].tech, tokens: STARTING_VENTURE_TOKENS, founderOwnership: 100, vcStake: 0,
@@ -137,6 +138,12 @@ export function reduce(state: GameState, action: GameAction): GameState {
       }
       if (state.currentEvent === 'Demand boom') for (const id of Object.keys(VENTURES) as VentureId[]) {
         if (needMet(state, id, 'Marketing')) ventures[id] = { ...ventures[id], tech: ventures[id].tech + 2 };
+      }
+      if (state.mode === 'Advanced' && state.currentEvent === 'Design standard emerges') {
+        for (const id of Object.keys(VENTURES) as VentureId[]) {
+          const allNeedsMet = VENTURES[id].needs.every(need => needMet(state, id, need));
+          ventures[id] = { ...ventures[id], tech: Math.max(0, ventures[id].tech + (allNeedsMet ? 2 : -1)) };
+        }
       }
       if (state.mode === 'Advanced' && state.advancedConfig?.modules.relationalRents) {
         for (const id of Object.keys(VENTURES) as VentureId[]) {
