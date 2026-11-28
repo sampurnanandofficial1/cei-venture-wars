@@ -1,6 +1,7 @@
 import { CORPORATES, HOT_MARKET_VC_MAX_VENTURES, MIN_FOUNDER_OWNERSHIP, VC_MAX_VENTURES_PER_ROUND } from './constants';
 import { boardHolder, foundersAfter, hasExclusivityConflict } from './rules';
 import type { GameAction, GameState, ValidationResult } from './types';
+import { canBuySupplyContract, supplyContractMeetsNeed } from './advanced';
 const ok: ValidationResult = { ok: true };
 const no = (reason: string, fix: string): ValidationResult => ({ ok: false, reason, fix });
 export function validate(state: GameState, action: GameAction): ValidationResult {
@@ -35,6 +36,14 @@ export function validate(state: GameState, action: GameAction): ValidationResult
       const tokens = state.currentEvent === 'Funding winter' ? 1 : state.currentEvent === 'Hot market' ? 3 : 2;
       if (state.vcTokens < tokens) return no(`The VC desk has fewer than ${tokens} tokens available.`, 'The VC desk cannot borrow tokens.');
       if (foundersAfter(state, action.venture, 10) < MIN_FOUNDER_OWNERSHIP) return no('Founders would fall below 20%.', 'The VC desk deal requires 10% equity; check existing ownership.');
+      return ok;
+    }
+    case 'BUY_SUPPLY_CONTRACT': {
+      if (state.phase !== 'negotiate') return no('Supply contracts can only be bought during negotiation.', 'Open the negotiate step.');
+      if (state.mode !== 'Advanced' || !state.advancedConfig?.modules.complementaryAssets) return no('Open Market contracts are not enabled.', 'Enable the Complementary Assets module in Advanced setup.');
+      if (!canBuySupplyContract(action.venture, action.need)) return no(`${action.venture} ${action.need} is a specialized need and cannot be met by an Open Market contract.`, 'Only equity from the corporate owning the specialized asset can meet this need.');
+      if (supplyContractMeetsNeed(state.supplyContracts ?? [], action.venture, action.need)) return no('This need already has an Open Market supply contract.', 'Each generic need can be contracted only once.');
+      if (state.ventures[action.venture].tokens < 2) return no('The venture needs 2 tokens to buy this supply contract.', 'Raise funds before purchasing the contract.');
       return ok;
     }
     case 'SIGN_DISTRIBUTION':
