@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, reduce, score, DEFAULT_ADVANCED_CONFIG, type GameAction, type GameState } from '../../src/engine';
+import { createGame, reduce, score, DEFAULT_ADVANCED_CONFIG, type GameAction } from '../../src/engine';
 
 const config = (overrides: Partial<typeof DEFAULT_ADVANCED_CONFIG.modules> = {}) => ({
   ...DEFAULT_ADVANCED_CONFIG,
