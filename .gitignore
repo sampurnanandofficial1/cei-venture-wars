@@ -1,1 +1,6 @@
 _source/
+
+node_modules/
+dist/
+coverage/
+.tmpbuild/

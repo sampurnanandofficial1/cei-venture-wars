@@ -1,47 +1,25 @@
-name: Phase 1 engine verification
+name: Engine verification
 
 on:
   push:
     branches: [v2]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   engine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: v2
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Expand Phase 1 source bundle
-        run: |
-          if [ -f .phase1/partaa ] && [ -f .phase1/partab ]; then
-            cat .phase1/partaa .phase1/partab | base64 --decode | tar -xz -C .
-            rm -rf .phase1
-          fi
-          printf '\nnode_modules/\ndist/\ncoverage/\n.tmpbuild/\n' >> .gitignore
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Type check
-        run: npm run typecheck
-      - name: Unit and invariant tests
-        run: npm test
-      - name: Lint
-        run: npm run lint
-      - name: Commit expanded source and lockfile
-        run: |
-          if [ ! -d .phase1 ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "feat(engine): add Phase 1 Classic simulation engine"
-              git push origin HEAD:v2
-            fi
-          fi
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint
