@@ -51,7 +51,7 @@ export function reduce(state: GameState, action: GameAction): GameState {
       const holderTie = state.ventures[action.venture].equityTies[holder];
       const hasBoardHolder = Boolean(holderTie?.governanceSeat === 'board' || holderTie?.boardSeat);
       if (hasBoardHolder && action.allowBoardBlock === false) {
-        const blocked = { kind: 'equity' as const, round: state.round, venture: action.venture, investor: action.corporate, tokens: action.tokens + liaisonTransfer, stake: action.stake, disclosure: action.disclosure, boardSeat: action.boardSeat, exclusivity: action.exclusivity, blocked: true };
+        const blocked = { kind: 'equity' as const, round: state.round, venture: action.venture, investor: action.corporate, tokens: action.tokens, stake: action.stake, disclosure: action.disclosure, boardSeat: action.boardSeat, exclusivity: action.exclusivity, blocked: true };
         return addLog({ ...state, deals: [...state.deals, blocked] }, action, `${holder} blocks ${action.corporate}’s proposed deal with ${action.venture}`);
       }
       const v = state.ventures[action.venture]; const c = state.corporates[action.corporate];
