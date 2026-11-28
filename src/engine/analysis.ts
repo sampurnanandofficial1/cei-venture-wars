@@ -36,6 +36,7 @@ export function analyzeSession(state: GameState) {
       stakeValue: result.stakeValue,
       revenueShare: result.revenueShare,
       learning: result.learning,
+      relational: result.relational,
       copy: result.copy,
     };
   });
