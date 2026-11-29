@@ -1,1 +1,7 @@
-import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nexport default defineConfig({base:'/cei-venture-wars/',plugins:[react()],build:{target:'es2022',sourcemap:false,rollupOptions:{input:{main:'index.html',classic:'classic/index.html'}}}});
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+export default defineConfig({
+  base: '/cei-venture-wars/',
+  plugins: [react()],
+  build: { target: 'es2022', sourcemap: false, rollupOptions: { input: { main: 'index.html', classic: 'classic/index.html' } } },
+});
