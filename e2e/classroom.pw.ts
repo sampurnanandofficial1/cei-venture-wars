@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const APP = '/cei-venture-wars/';
+const APP = '/cei-venture-wars/classic/';
 
 test('loads the classroom command centre and creates a Classic session', async ({ page }) => {
   await page.goto(APP);
