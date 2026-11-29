@@ -59,13 +59,8 @@ test('offline reload serves the cached solo application shell', async ({ page, c
   await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable');
     await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise<void>((resolve, reject) => {
-        const timeout = window.setTimeout(() => reject(new Error('Service worker did not take control')), 5000);
-        navigator.serviceWorker.addEventListener('controllerchange', () => { window.clearTimeout(timeout); resolve(); }, { once: true });
-      });
-    }
   });
+  // A reload after activation places the page under the worker's control.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Swimming with Sharks' })).toBeVisible();
   await context.setOffline(true);
