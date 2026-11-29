@@ -53,9 +53,9 @@ test('print pack exposes the core classroom card categories', async ({ page }) =
   }
 });
 
-test('offline reload serves the cached application shell', async ({ page, context }) => {
-  await page.goto(APP);
-  await expect(page.getByRole('heading', { name: 'Command centre' })).toBeVisible();
+test('offline reload serves the cached solo application shell', async ({ page, context }) => {
+  await page.goto('/cei-venture-wars/?reset=1&p=1');
+  await expect(page.getByRole('heading', { name: 'Swimming with Sharks' })).toBeVisible();
   await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable');
     await navigator.serviceWorker.ready;
@@ -67,7 +67,7 @@ test('offline reload serves the cached application shell', async ({ page, contex
     }
   });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Command centre' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Swimming with Sharks' })).toBeVisible();
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Command centre' })).toBeVisible();
