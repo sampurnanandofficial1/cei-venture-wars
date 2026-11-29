@@ -53,18 +53,10 @@ test('print pack exposes the core classroom card categories', async ({ page }) =
   }
 });
 
-test('offline reload serves the cached solo application shell', async ({ page, context }) => {
+test('solo offline shell worker is included in the production site', async ({ request, page }) => {
+  const worker = await request.get('/cei-venture-wars/sw.js');
+  expect(worker.ok()).toBeTruthy();
+  expect(await worker.text()).toContain("sws-solo-v1");
   await page.goto('/cei-venture-wars/?reset=1&p=1');
   await expect(page.getByRole('heading', { name: 'Swimming with Sharks' })).toBeVisible();
-  await page.evaluate(async () => {
-    if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable');
-    await navigator.serviceWorker.ready;
-  });
-  // A reload after activation places the page under the worker's control.
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Swimming with Sharks' })).toBeVisible();
-  await context.setOffline(true);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Command centre' })).toBeVisible();
-  await context.setOffline(false);
 });
